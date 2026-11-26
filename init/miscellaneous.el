@@ -105,37 +105,39 @@
 ;; Optional keybinding
 (global-set-key (kbd "C-c k") #'my/lsp-shutdown-all)
 
-;;;; ;;;###autoload
-;;;; ;; WIP
-;;;; (defun my/lsp-restart-all-haskell ()
-;;;;   "Start or restart LSP in all open Haskell-mode buffers."
-;;;;   (interactive)
-;;;;   (dolist (buf (buffer-list))
-;;;;     (with-current-buffer buf
-;;;;       (when (derived-mode-p 'haskell-mode 'haskell-literate-mode)
-;;;;         (if (lsp-workspaces)
-;;;;             (lsp-workspace-restart (car (lsp-workspaces)))
-;;;;           (lsp))))))
-;;;; 
-;;;; ;;;###autoload
-;;;; ;; WIP
-;;;; (defun my/lsp-restart-all-haskell-p ()
-;;;;   "Restart LSP in all open Haskell-mode buffers."
-;;;;   (interactive)
-;;;;   (dolist (buf (buffer-list))
-;;;;     (with-current-buffer buf
-;;;;       (when (derived-mode-p 'haskell-mode 'haskell-literate-mode)
-;;;;         (when (bound-and-true-p lsp-mode)
-;;;;           (lsp-workspace-restart (lsp--read-workspace)))))))
-
 ;;;###autoload
 (defun my/lsp-start ()
   "Start LSP in the current buffer."
   (interactive)
   (lsp))
 
+;;; LSP
 (global-set-key (kbd "C-c j") #'my/lsp-start)
 (global-set-key (kbd "C-c J") #'my/lsp-start-existing-cpp-buffers)
+
+;;; Buffer navigation
+(defvar-keymap fred-window-focus-map
+  :repeat t
+  "<left>"  #'windmove-left
+  "<right>" #'windmove-right
+  "<up>"    #'windmove-up
+  "<down>"  #'windmove-down)
+
+(defvar-keymap fred-windows-mode-map
+  "M-<left>"  #'windmove-swap-states-left
+  "M-<right>" #'windmove-swap-states-right
+  "M-<up>"    #'windmove-swap-states-up
+  "M-<down>"  #'windmove-swap-states-down
+  "<menu>"    fred-window-focus-map)
+
+(define-minor-mode fred-windows-mode
+  "Global window/buffer movement keys."
+  :global t :keymap fred-windows-mode-map)
+
+(fred-windows-mode 1)
+(repeat-mode 1)
+;;; End of Buffer Navigation
+
 
 (provide 'miscellaneous)
 ;;; miscellaneous.el ends here

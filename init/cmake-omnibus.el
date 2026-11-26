@@ -1,50 +1,40 @@
-;;; -*- lexical-binding: t; -*-
+    ;;; -*- lexical-binding: t; -*-
 ;;;;;; all sweet things CMake goes here
 
 ;;;; CMake Project
+;; Guarded: does nothing unless the cmake-project package is installed.
 (defun maybe-cmake-project-hook ()
-  (if (file-exists-p "CMakeLists.txt") (cmake-project-mode)))
+  (when (and (fboundp 'cmake-project-mode)
+             (file-exists-p "CMakeLists.txt"))
+    (cmake-project-mode)))
 (add-hook 'c-mode-hook 'maybe-cmake-project-hook)
 (add-hook 'c++-mode-hook 'maybe-cmake-project-hook)
 
 ;;;; cpputils-cmake
+;; Guarded: does nothing unless cpputils-cmake is installed, so a missing
+;; package can no longer abort the mode hooks (and with them, lsp-deferred).
 (add-hook 'c-mode-common-hook
           (lambda ()
-            (if (derived-mode-p 'c-mode 'c++-mode)
-                (cppcm-reload-all)
-              )))
+            (when (and (fboundp 'cppcm-reload-all)
+                       (derived-mode-p 'c-mode 'c++-mode))
+              (cppcm-reload-all))))
 
-;; OPTIONAL, avoid typing full path when starting gdb
+;; OPTIONAL, avoid typing full path when starting gdb.
+;; Falls back to the normal gud-gdb prompt when cpputils-cmake is absent.
 (global-set-key (kbd "C-c C-g")
- '(lambda ()(interactive) (gud-gdb (concat "gdb --fullname " (cppcm-get-exe-path-current-buffer)))))
-
-;; OPTIONAL, some users need specify extra flags forwarded to compiler
-;; (setq cppcm-extra-preprocss-flags-from-user '("-I/usr/src/linux/include" "-DNDEBUG"))
+                (lambda ()
+                  (interactive)
+                  (if (fboundp 'cppcm-get-exe-path-current-buffer)
+                      (gud-gdb (concat "gdb --fullname "
+                                       (cppcm-get-exe-path-current-buffer)))
+                    (call-interactively #'gud-gdb))))
 
 ;; No stinky makefiles for flymake
 (setq cppcm-write-flymake-makefile nil)
-
-;;; ;; flycheck clang
-;;; (with-eval-after-load 'flycheck
-;;;   (use-package flycheck-clang-analyzer
-;;;     :ensure t
-;;;     :config
-;;;     (flycheck-clang-analyzer-setup)))
-
-;; auto complete c++ FIXME
-;; (use-package auto-complete-clang-async :ensure t)
 
 (defun ac-cc-mode-setup ()
   (setq ac-clang-complete-executable "~/.emacs.d/clang-complete"
         ac-sources '(ac-source-clang-async))
   (ac-clang-launch-completion-process))
-
-;;; ;; FIX
-;;; (defun my-ac-config ()
-;;;   (add-hook 'c-mode-common-hook 'ac-cc-mode-setup)
-;;;   (add-hook 'auto-complete-mode-hook 'ac-common-setup)
-;;;   (global-auto-complete-mode t))
-;;; 
-;;; (my-ac-config)
 
 (provide 'cmake-omnibus)
