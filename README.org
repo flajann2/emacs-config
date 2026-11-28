@@ -11,7 +11,7 @@
 ** Author
    Fred Mitchell, Atomlogik
 ** Version
-   3.0.4.1
+   3.0.4.2
 ** Synopsis
    This is an extensive Emacs configuration system that
    has been in development for about 15 years. It
@@ -183,14 +183,13 @@ done
     to preserve your present settings.
 
 ** Schlau Compile Documentation
-   [[file:schlau-compile/README.org::*schlau-compile][Schlau Compile]] is a utility to allow you to configure
+   [[https://github.com/flajann2/schlau-compile][Schlau Compile]] is a utility to allow you to configure
    compilation for nearly any git project at the press of a
    button.
 
    The documentation for Schlau Compile can be found at:
-
-   [[file:schlau-compile/README.org::*schlau-compile][schlau-compile]]
+   
+   [[https://github.com/flajann2/schlau-compile][Schlau Compile]]
 
    Schlau Compile is now in MELPA and has been removed from
    emacs-config.
-
