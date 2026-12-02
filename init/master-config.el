@@ -80,6 +80,7 @@
       (require-m 'rust-support)
       (require-m 'scala-ext)
       (require-m 'grok-ext)
+      (require-m 'mode-line-ext)   ;; should be near the last
       (require-m 'last-config) ;; must be the last.
       (message "*** LOADING INIT Graphical CONFIGS COMPLETE ***"))
   )
